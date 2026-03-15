@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  admin-frontend:
+    build:
+      context: ./admin-frontend
+      dockerfile: Dockerfile
+    container_name: admin-frontend
+    ports:
+      - "3001:80"
+    restart: unless-stopped
+
+  superadmin-frontend:
+    build:
+      context: ./SuperAdmin-frontend
+      dockerfile: Dockerfile
+    container_name: superadmin-frontend
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+  user-for-admin:
+    build:
+      context: ./user-for-admin
+      dockerfile: Dockerfile
+    container_name: user-for-admin
+    ports:
+      - "3002:80"
+    restart: unless-stopped

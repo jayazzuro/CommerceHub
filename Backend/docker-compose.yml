@@ -1,0 +1,309 @@
+services:
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./api-gateway/.env
+    depends_on:
+      - auth-service
+      - owner-service
+      - store-service
+      - order-service
+      - customer-service
+      - product-service
+      - staff-service
+      - contract-service
+      - package-service
+
+  # Services
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "8001:8001"
+    env_file:
+      - ./auth-service/.env
+    depends_on:
+      - auth-db
+
+  owner-service:
+    build:
+      context: ./owner-service
+      dockerfile: Dockerfile
+    container_name: owner-service
+    ports:
+      - "8002:8002"
+    env_file:
+      - ./owner-service/.env
+    depends_on:
+      - owner-db
+
+  store-service:
+    build:
+      context: ./store-service
+      dockerfile: Dockerfile
+    container_name: store-service
+    ports:
+      - "8003:8003"
+    env_file:
+      - ./store-service/.env
+    depends_on:
+      - store-db
+
+  order-service:
+    build:
+      context: ./order-service
+      dockerfile: Dockerfile
+    container_name: order-service
+    ports:
+      - "8004:8004"
+    env_file:
+      - ./order-service/.env
+    depends_on:
+      - order-db
+
+  customer-service:
+    build:
+      context: ./customer-service
+      dockerfile: Dockerfile
+    container_name: customer-service
+    ports:
+      - "8005:8005"
+    env_file:
+      - ./customer-service/.env
+    depends_on:
+      - customer-db
+
+  product-service:
+    build:
+      context: ./product-service
+      dockerfile: Dockerfile
+    container_name: product-service
+    ports:
+      - "8006:8006"
+    env_file:
+      - ./product-service/.env
+    depends_on:
+      - product-db
+
+  staff-service:
+    build:
+      context: ./staff-service
+      dockerfile: Dockerfile
+    container_name: staff-service
+    ports:
+      - "8007:8007"
+    env_file:
+      - ./staff-service/.env
+    depends_on:
+      - staff-db
+
+  contract-service:
+    build:
+      context: ./contract-service
+      dockerfile: Dockerfile
+    container_name: contract-service
+    ports:
+      - "8008:8008"
+    env_file:
+      - ./contract-service/.env
+    volumes:
+      - ./contract-service/uploads:/app/uploads
+    depends_on:
+      - contract-db
+
+  package-service:
+    build:
+      context: ./package-service
+      dockerfile: Dockerfile
+    container_name: package-service
+    ports:
+      - "8010:8010"
+    env_file:
+      - ./package-service/.env
+    depends_on:
+      - package-db
+
+  # Databases
+  auth-db:
+    image: ankane/pgvector:latest
+    container_name: auth-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: auth_service
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth_data:/var/lib/postgresql/data
+      - ./db-init/auth_service.sql:/docker-entrypoint-initdb.d/auth_service.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  owner-db:
+    image: ankane/pgvector:latest
+    container_name: owner-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: owner_service
+    ports:
+      - "5433:5432"
+    volumes:
+      - owner_data:/var/lib/postgresql/data
+      - ./db-init/owner_service.sql:/docker-entrypoint-initdb.d/owner_service.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  store-db:
+    image: ankane/pgvector:latest
+    container_name: store-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: store_service
+    ports:
+      - "5434:5432"
+    volumes:
+      - store_data:/var/lib/postgresql/data
+      - ./db-init/store_service.sql:/docker-entrypoint-initdb.d/store_service.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  order-db:
+    image: ankane/pgvector:latest
+    container_name: order-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: order_service
+    ports:
+      - "5435:5432"
+    volumes:
+      - order_data:/var/lib/postgresql/data
+      - ./db-init/order_service.sql:/docker-entrypoint-initdb.d/order_service.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  customer-db:
+    image: ankane/pgvector:latest
+    container_name: customer-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: customer_service
+    ports:
+      - "5436:5432"
+    volumes:
+      - customer_data:/var/lib/postgresql/data
+      - ./db-init/customer_service.sql:/docker-entrypoint-initdb.d/customer_service.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  product-db:
+    image: ankane/pgvector:latest
+    container_name: product-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: product_service
+    ports:
+      - "5437:5432"
+    volumes:
+      - product_data:/var/lib/postgresql/data
+      - ./db-init/product_service.sql:/docker-entrypoint-initdb.d/product_service.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  staff-db:
+    image: ankane/pgvector:latest
+    container_name: staff-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: staff_service
+    ports:
+      - "5438:5432"
+    volumes:
+      - staff_data:/var/lib/postgresql/data
+      - ./db-init/staff_service.sql:/docker-entrypoint-initdb.d/staff_service.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  contract-db:
+    image: ankane/pgvector:latest
+    container_name: contract-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: contract_service
+    ports:
+      - "5439:5432"
+    volumes:
+      - contract_data:/var/lib/postgresql/data
+      - ./db-init/contract_service.sql:/docker-entrypoint-initdb.d/contract_service.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  package-db:
+    image: ankane/pgvector:latest
+    container_name: package-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: package_service
+    ports:
+      - "5440:5432"
+    volumes:
+      - package_data:/var/lib/postgresql/data
+      - ./db-init/package_service.sql:/docker-entrypoint-initdb.d/package_service.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  auth_data:
+  owner_data:
+  store_data:
+  order_data:
+  customer_data:
+  product_data:
+  staff_data:
+  contract_data:
+  package_data:
+
+networks:
+  backend_default:
+    name: backend_default
